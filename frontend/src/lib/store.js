@@ -879,7 +879,7 @@ export function loginWorker(identifier) {
 }
 
 /**
- * Dedicated Worker Registration
+ * Dedicated Worker Registration (Vodafone Cash Only)
  */
 export function registerWorker({
   fullName,
@@ -887,28 +887,24 @@ export function registerWorker({
   phone,
   idCardFront = null,
   idCardBack = null,
-  meezaCardNumber = null,
-  meezaBankName = null,
 }) {
   const cleanId = (nationalId || '').trim();
-  const cleanPhone = (phone || '').trim();
+  const cleanPhone = (phone || '').trim().replace(/\s+/g, '');
   const cleanFullName = (fullName || '').trim();
 
   if (cleanId.length !== 14 || !/^\d{14}$/.test(cleanId)) {
     return { success: false, message: 'الرقم القومي يجب أن يتكون من 14 رقماً بالضبط كما في بطاقتك الشخصية.' };
   }
 
-  if (cleanPhone.length !== 11 || !/^01[0125]\d{8}$/.test(cleanPhone)) {
-    return { success: false, message: 'رقم الموبايل يجب أن يتكون من 11 رقماً ويبدأ بـ (010, 011, 012, 015).' };
+  if (cleanPhone.length !== 11 || !/^010\d{8}$/.test(cleanPhone)) {
+    return {
+      success: false,
+      message: 'رقم الموبايل يجب أن يتكون من 11 رقماً ويبدأ بـ (010) ويشترط أن يكون مسجلاً بنفس البطاقة وبه محفظة فودافون كاش مفعلة.',
+    };
   }
 
   if (!cleanFullName) {
     return { success: false, message: 'يرجى إدخال الاسم بالكامل كما هو مدون في بطاقة الرقم القومي.' };
-  }
-
-  const cleanMeeza = meezaCardNumber ? meezaCardNumber.replace(/\s+/g, '') : null;
-  if (cleanMeeza && (cleanMeeza.length !== 16 || !/^\d{16}$/.test(cleanMeeza))) {
-    return { success: false, message: 'رقم كارت ميزة غير صحيح (يجب أن يتكون من 16 رقماً).' };
   }
 
   const state = loadState();
@@ -930,8 +926,8 @@ export function registerWorker({
       phone: cleanPhone,
       id_card_front: idCardFront,
       id_card_back: idCardBack,
-      meeza_card_number: cleanMeeza,
-      meeza_bank_name: meezaBankName,
+      meeza_card_number: null,
+      meeza_bank_name: 'فودافون كاش',
     }),
   })
     .then((r) => r.json())
@@ -947,8 +943,8 @@ export function registerWorker({
     phone: cleanPhone,
     id_card_front: idCardFront,
     id_card_back: idCardBack,
-    meeza_card_number: cleanMeeza,
-    meeza_bank_name: cleanMeeza ? (meezaBankName || 'كارت ميزة وطني') : null,
+    meeza_card_number: null,
+    meeza_bank_name: 'محفظة فودافون كاش',
     attendance_score: 100.0,
     status: 'active',
     wallet_balance: 0.0,
@@ -961,7 +957,7 @@ export function registerWorker({
 
   return {
     success: true,
-    message: 'تم إنشاء حسابك وتوثيقه بنجاح! يمكنك الآن حجز الورديات واستلام مستحقاتك فوراً.',
+    message: 'تم إنشاء حسابك وتوثيقه بنجاح! يمكنك الآن حجز الورديات واستلام يومياتك مباشرة على محفظة فودافون كاش.',
     worker: newWorker,
   };
 }
@@ -1092,17 +1088,14 @@ export function executeWorkerPayout(workerId, amount, method, destination) {
     return { success: false, message: 'رصيدك الحالي لا يكفي لهذا المبلغ' };
   }
 
-  const isMeeza = method === 'MEEZA';
-  const notes = isMeeza
-    ? `تحويل نقدي لحظي لكارت ميزة (${destination}) - متاح للصرف من أي ATM`
-    : `تحويل نقدي لمحفظة كاش بالموبايل (${destination})`;
+  const notes = `تحويل نقدي لمحفظة فودافون كاش (${destination})`;
 
   const newEntry = {
     id: Date.now(),
     worker_id: worker.id,
     shift_booking_id: 0,
     transaction_type: 'PAYOUT',
-    payout_method: isMeeza ? 'MEEZA' : 'WALLET',
+    payout_method: 'VODAFONE_CASH',
     amount: -numAmount,
     notes,
     created_at: new Date().toISOString(),
@@ -1114,9 +1107,7 @@ export function executeWorkerPayout(workerId, amount, method, destination) {
 
   return {
     success: true,
-    message: isMeeza
-      ? `تم تحويل ${numAmount} ج.م فورياً إلى كارت ميزة الخاص بك، يمكنك سحب المبلغ الآن من أي ماكينة ATM!`
-      : `تم إرسال ${numAmount} ج.م بنجاح إلى محفظة ${destination}`,
+    message: `تم تحويل ${numAmount} ج.م فورياً إلى محفظة فودافون كاش (${destination}) بنجاح!`,
     newBalance: worker.wallet_balance,
   };
 }

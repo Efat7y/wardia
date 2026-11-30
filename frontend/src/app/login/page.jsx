@@ -1,34 +1,24 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  ShieldCheck,
   UserCheck,
   Phone,
-  CreditCard,
-  ArrowRight,
   AlertCircle,
   CheckCircle2,
-  Lock,
-  Building2,
-  Sparkles,
-  ShieldAlert,
+  ArrowRight,
+  ShieldCheck,
 } from 'lucide-react';
-import { loadState, loginWorker } from '@/lib/store';
+import { loginWorker } from '@/lib/store';
 
 export default function WorkerLoginPage() {
   const router = useRouter();
-  const [state, setState] = useState(null);
   const [identifier, setIdentifier] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-
-  useEffect(() => {
-    setState(loadState());
-  }, []);
 
   const handleLogin = (e) => {
     e.preventDefault();
@@ -38,7 +28,7 @@ export default function WorkerLoginPage() {
 
     const clean = identifier.trim().replace(/\s+/g, '');
     if (!clean) {
-      setErrorMsg('يرجى إدخال الرقم القومي أو رقم الموبايل.');
+      setErrorMsg('يرجى إدخال الرقم القومي أو رقم محفظة فودافون كاش.');
       setIsLoading(false);
       return;
     }
@@ -48,31 +38,12 @@ export default function WorkerLoginPage() {
       setSuccessMsg(res.message);
       setTimeout(() => {
         router.push('/');
-      }, 700);
+      }, 600);
     } else {
       setErrorMsg(res.message);
       setIsLoading(false);
     }
   };
-
-  const handleQuickLogin = (worker) => {
-    setIdentifier(worker.national_id);
-    const res = loginWorker(worker.national_id);
-    if (res.success) {
-      setSuccessMsg(res.message);
-      setTimeout(() => {
-        router.push('/');
-      }, 500);
-    }
-  };
-
-  if (!state) {
-    return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center font-bold text-slate-500 font-['Cairo',sans-serif]">
-        جاري تحميل صفحة الدخول...
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8 font-['Cairo',sans-serif]">
@@ -88,7 +59,7 @@ export default function WorkerLoginPage() {
           تسجيل دخول العامل
         </h2>
         <p className="mt-1 text-xs text-slate-600 font-medium">
-          منظومة عمال اليومية والتشغيل بمصانع مدينة العاشر من رمضان
+          بوابة عمال اليومية والتشغيل بمصانع مدينة العاشر من رمضان
         </p>
       </div>
 
@@ -112,13 +83,13 @@ export default function WorkerLoginPage() {
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
               <label className="block text-xs font-extrabold text-slate-800 mb-1.5">
-                الرقم القومي (14 رقم) أو رقم الموبايل:
+                الرقم القومي (14 رقم) أو رقم فودافون كاش:
               </label>
               <div className="relative">
                 <input
                   type="text"
                   required
-                  placeholder="مثال: 29801011234567 أو 01012345678"
+                  placeholder="29801011234567 أو 010xxxxxxxx"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-3 text-slate-900 font-mono font-bold text-sm focus:outline-none focus:border-green-600 focus:bg-white transition"
@@ -126,80 +97,40 @@ export default function WorkerLoginPage() {
                 <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
               </div>
               <p className="text-[11px] text-slate-500 mt-1">
-                * يمكنك الدخول مباشرة ببيانات بطاقتك المسجلة دون الحاجة لكلمة مرور معقدة.
+                * الدخول الفوري ببيانات بطاقتك أو رقم محفظتك المسجل دون الحاجة لكلمة مرور.
               </p>
             </div>
 
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3 px-4 rounded-2xl bg-green-700 hover:bg-green-800 text-white font-extrabold text-sm shadow-md shadow-green-700/20 transition active:scale-98 disabled:opacity-50 flex items-center justify-center gap-2"
+              className="w-full py-3 px-4 rounded-2xl bg-green-700 hover:bg-green-800 text-white font-extrabold text-sm shadow-md shadow-green-700/20 transition active:scale-98 disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
             >
               <UserCheck className="w-4 h-4 stroke-[2.5]" />
               <span>{isLoading ? 'جاري التحقق...' : 'دخول لحسابي'}</span>
             </button>
           </form>
 
-          {/* Quick Demo Accounts Selection */}
-          <div className="mt-6 pt-5 border-t border-slate-100">
-            <div className="flex items-center justify-between mb-2.5">
-              <span className="text-[11px] font-extrabold text-slate-700 flex items-center gap-1">
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                حسابات تجريبية جاهزة للتجربة السريعة:
-              </span>
-            </div>
-            <div className="space-y-1.5">
-              {state.workers.slice(0, 3).map((w) => (
-                <button
-                  key={w.id}
-                  type="button"
-                  onClick={() => handleQuickLogin(w)}
-                  className="w-full bg-slate-50 hover:bg-green-50 border border-slate-200 hover:border-green-300 rounded-xl px-3 py-2 text-right transition flex items-center justify-between group"
-                >
-                  <div>
-                    <div className="text-xs font-bold text-slate-900 group-hover:text-green-900">
-                      {w.full_name}
-                    </div>
-                    <div className="text-[10px] text-slate-500 font-mono">
-                      {w.phone} • قومي: {w.national_id.slice(0, 4)}...{w.national_id.slice(-4)}
-                    </div>
-                  </div>
-                  <span className="text-[10px] font-bold text-green-700 bg-green-100 px-2 py-0.5 rounded-lg group-hover:bg-green-600 group-hover:text-white transition">
-                    دخول سريع
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-
           {/* Switch to Register */}
-          <div className="mt-6 text-center text-xs font-bold text-slate-600">
+          <div className="mt-6 pt-5 border-t border-slate-100 text-center text-xs font-bold text-slate-600">
             ليس لديك حساب بعد؟{' '}
             <Link
               href="/register"
               className="text-green-700 hover:text-green-800 underline underline-offset-4 decoration-2"
             >
-              سجل حساب عامل جديد الآن
+              إنشاء حساب عامل جديد الآن
             </Link>
           </div>
         </div>
 
-        {/* Other Portals Links */}
-        <div className="mt-6 flex items-center justify-center gap-4 text-xs font-bold text-slate-500">
+        {/* Back to Home */}
+        <div className="mt-5 text-center">
           <Link
-            href="/factory/login"
-            className="hover:text-slate-900 flex items-center gap-1 transition"
+            href="/"
+            className="text-xs font-bold text-slate-500 hover:text-slate-800 inline-flex items-center gap-1 transition"
           >
-            <Building2 className="w-3.5 h-3.5 text-sky-600" />
-            <span>بوابة المصانع</span>
-          </Link>
-          <span>•</span>
-          <Link
-            href="/admin/login"
-            className="hover:text-slate-900 flex items-center gap-1 transition"
-          >
-            <ShieldAlert className="w-3.5 h-3.5 text-amber-600" />
-            <span>إدارة المنصة (Admin)</span>
+            <ArrowRight className="w-3.5 h-3.5 rotate-180" />
+            <span>العودة للرئيسية والورديات المتاحة</span>
           </Link>
         </div>
       </div>

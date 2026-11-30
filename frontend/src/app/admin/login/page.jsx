@@ -11,16 +11,14 @@ import {
   AlertCircle,
   CheckCircle2,
   ArrowRight,
-  Sparkles,
-  Layers,
 } from 'lucide-react';
 import { loginAdmin } from '@/lib/store';
 
 export default function AdminLoginPage() {
   const router = useRouter();
 
-  const [username, setUsername] = useState('admin@wardia.eg');
-  const [password, setPassword] = useState('admin1234');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -40,18 +38,6 @@ export default function AdminLoginPage() {
     } else {
       setErrorMsg(res.message);
       setIsLoading(false);
-    }
-  };
-
-  const handleQuickAdmin = () => {
-    setUsername('admin@wardia.eg');
-    setPassword('admin1234');
-    const res = loginAdmin('admin@wardia.eg', 'admin1234');
-    if (res.success) {
-      setSuccessMsg('تم تسجيل الدخول بصلاحيات Super Admin');
-      setTimeout(() => {
-        router.push('/admin');
-      }, 500);
     }
   };
 
@@ -135,17 +121,6 @@ export default function AdminLoginPage() {
             </button>
           </form>
 
-          {/* Quick Demo Admin Button */}
-          <div className="mt-5 pt-4 border-t border-slate-700/60">
-            <button
-              type="button"
-              onClick={handleQuickAdmin}
-              className="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-700/60 text-slate-300 hover:text-white border border-slate-700 font-bold text-xs flex items-center justify-center gap-2 transition"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-              <span>دخول سريع بنقرة واحدة (حساب الأدمن الافتراضي)</span>
-            </button>
-          </div>
         </div>
 
         {/* Back to main */}

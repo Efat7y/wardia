@@ -35,8 +35,8 @@ export function GateScannerView({ onCheckInSuccess }) {
   const [loggedGateFactory, setLoggedGateFactory] = useState(null);
 
   // Login form state
-  const [gateEmail, setGateEmail] = useState('gate@amal-group.com');
-  const [gatePassword, setGatePassword] = useState('gate1234');
+  const [gateEmail, setGateEmail] = useState('');
+  const [gatePassword, setGatePassword] = useState('');
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [loginError, setLoginError] = useState('');
 
@@ -127,28 +127,6 @@ export function GateScannerView({ onCheckInSuccess }) {
             لكل مصنع بوابة أمن خاصة به لفحص ومطابقة عمال الورديات
           </p>
 
-          {/* Quick Select for demo */}
-          <div className="mt-4 bg-slate-50 border border-slate-200 p-3 rounded-2xl">
-            <label className="text-[11px] font-bold text-slate-700 block mb-1">
-              اختر بوابة المصنع للتجربة السريعة:
-            </label>
-            <select
-              onChange={(e) => {
-                const fac = state.factories.find((f) => f.id === Number(e.target.value));
-                if (fac) {
-                  setGateEmail(fac.gate_email || 'gate@amal-group.com');
-                  setGatePassword(fac.gate_password || 'gate1234');
-                }
-              }}
-              className="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-900 focus:outline-none"
-            >
-              {state.factories.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.name} ({f.gate_name || 'البوابة الرئيسية'})
-                </option>
-              ))}
-            </select>
-          </div>
 
           {loginError && (
             <div className="mt-3 bg-rose-50 border border-rose-200 text-rose-800 p-3 rounded-xl text-xs font-bold flex items-center gap-2">

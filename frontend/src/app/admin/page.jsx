@@ -675,11 +675,7 @@ export default function AdminOpsDashboard() {
 
                     <div className="bg-white p-2 rounded-xl border border-slate-100 flex items-center justify-between text-[11px]">
                       <div>
-                        كارت ميزة: {hasMeeza ? (
-                          <span className="font-mono font-bold text-amber-700">•••• {worker.meeza_card_number.slice(-4)}</span>
-                        ) : (
-                          <span className="text-slate-400">غير مسجل</span>
-                        )}
+                        فودافون كاش: <span className="font-mono font-bold text-red-600">{worker.phone}</span>
                       </div>
                       <div>
                         انضباط: <strong className="text-green-700 font-mono">{worker.attendance_score}%</strong>
@@ -708,8 +704,7 @@ export default function AdminOpsDashboard() {
                   <tr>
                     <th className="p-3.5">العامل</th>
                     <th className="p-3.5">الرقم القومي (14 رقم)</th>
-                    <th className="p-3.5">الموبايل / كاش</th>
-                    <th className="p-3.5">كارت ميزة</th>
+                    <th className="p-3.5">محفظة فودافون كاش</th>
                     <th className="p-3.5">تقييم الانضباط</th>
                     <th className="p-3.5">رصيد المحفظة</th>
                     <th className="p-3.5">الحالة الأمنية</th>
@@ -718,8 +713,6 @@ export default function AdminOpsDashboard() {
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-slate-700">
                   {filteredWorkers.map((worker) => {
-                    const hasMeeza = Boolean(worker.meeza_card_number);
-
                     return (
                       <tr key={worker.id} className="hover:bg-slate-50 transition">
                         <td className="p-3.5">
@@ -736,18 +729,10 @@ export default function AdminOpsDashboard() {
                           {worker.national_id}
                         </td>
 
-                        <td className="p-3.5 font-mono text-green-700 font-bold">
-                          {worker.phone}
-                        </td>
-
-                        <td className="p-3.5">
-                          {hasMeeza ? (
-                            <span className="text-[11px] font-mono text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">
-                              •••• {worker.meeza_card_number.slice(-4)}
-                            </span>
-                          ) : (
-                            <span className="text-[11px] text-slate-400">غير مسجل</span>
-                          )}
+                        <td className="p-3.5 font-mono text-red-700 font-bold">
+                          <span className="text-[11px] bg-red-50 border border-red-200 px-2 py-0.5 rounded-md">
+                            {worker.phone} (فودافون كاش)
+                          </span>
                         </td>
 
                         <td className="p-3.5">

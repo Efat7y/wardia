@@ -38,10 +38,10 @@ export function WorkerAuthModal({ isOpen, onClose, currentWorker, workers = [], 
       return;
     }
 
-    // Validate 11 digits phone
+    // Validate 11 digits Vodafone Cash phone
     const cleanPhone = phone.trim();
-    if (cleanPhone.length !== 11 || !/^01[0125]\d{8}$/.test(cleanPhone)) {
-      setError('رقم الموبايل يجب أن يتكون من 11 رقماً ويبدأ بـ (010, 011, 012, 015) لاستلام كاش.');
+    if (!/^010\d{8}$/.test(cleanPhone)) {
+      setError('يشترط إدخال رقم فودافون كاش صحيح مكون من 11 رقماً ويبدأ بـ 010.');
       return;
     }
 
@@ -88,7 +88,7 @@ export function WorkerAuthModal({ isOpen, onClose, currentWorker, workers = [], 
 
         {/* Security Warning Notice */}
         <div className="bg-amber-50 border border-amber-200 text-amber-900 p-2.5 rounded-xl text-[11px] leading-relaxed mb-3">
-          <strong>تنبيه أمن المصنع:</strong> يُشترط تسجيل رقمك القومي ومطابقته بأصل البطاقة الشخصية عند بوابة الدخول.
+          <strong>تنبيه هام:</strong> يُشترط أن يكون رقم الموبايل خط فودافون كاش (010) مسجلاً بنفس بطاقة الرقم القومي لاستلام اليوميات فورياً.
         </div>
 
         {/* Form */}
@@ -119,7 +119,7 @@ export function WorkerAuthModal({ isOpen, onClose, currentWorker, workers = [], 
           </div>
 
           <div>
-            <label className="block text-slate-700 font-bold mb-1">رقم الموبايل (المحفظة لاستلام اليومية):</label>
+            <label className="block text-slate-700 font-bold mb-1">رقم محفظة فودافون كاش (010xxxxxxxx):</label>
             <input
               type="text"
               required
@@ -207,38 +207,11 @@ export function WorkerAuthModal({ isOpen, onClose, currentWorker, workers = [], 
 
           <button
             type="submit"
-            className="w-full py-2.5 rounded-xl bg-green-700 hover:bg-green-800 text-white font-extrabold text-xs shadow-xs transition"
+            className="w-full py-2.5 rounded-xl bg-green-700 hover:bg-green-800 text-white font-extrabold text-xs shadow-xs transition cursor-pointer"
           >
             تأكيد تسجيل البطاقة والدخول
           </button>
         </form>
-
-        {/* Fast Switcher for Testing Existing Workers */}
-        <div className="mt-4 pt-3 border-t border-slate-100">
-          <div className="text-[11px] text-slate-500 font-bold mb-2">أو اختر عاملاً مسجلاً للتجربة السريعة:</div>
-          <div className="space-y-1.5 max-h-36 overflow-y-auto">
-            {workers.map((w) => (
-              <button
-                key={w.id}
-                type="button"
-                onClick={() => handleSelectExisting(w.id)}
-                className={`w-full text-right p-2 rounded-xl border text-xs flex items-center justify-between transition ${
-                  currentWorker?.id === w.id
-                    ? 'bg-green-50 border-green-300 text-green-900 font-bold'
-                    : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                <div>
-                  <div className="font-bold">{w.full_name}</div>
-                  <div className="text-[10px] text-slate-500 font-mono">{w.national_id} • {w.phone}</div>
-                </div>
-                {currentWorker?.id === w.id && (
-                  <span className="text-[10px] bg-green-700 text-white px-2 py-0.5 rounded-md">الحالي</span>
-                )}
-              </button>
-            ))}
-          </div>
-        </div>
       </div>
     </div>
   );

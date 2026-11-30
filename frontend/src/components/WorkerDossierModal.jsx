@@ -139,17 +139,14 @@ export function WorkerDossierModal({
               </div>
             </div>
 
-            {/* Financial & Meeza Status */}
+            {/* Financial & Vodafone Cash Status */}
             <div className="space-y-1">
               <span className="text-[11px] text-slate-500 font-bold block">الماليات والوسائل:</span>
               <div className="text-xs text-slate-800">
-                كارت ميزة: {worker.meeza_card_number ? (
-                  <strong className="font-mono text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                    •••• {worker.meeza_card_number.slice(-4)} ({worker.meeza_bank_name || 'البريد'})
-                  </strong>
-                ) : (
-                  <span className="text-slate-400">محفظة كاش بالموبايل</span>
-                )}
+                محفظة فودافون كاش:{' '}
+                <strong className="font-mono text-red-700 bg-red-50 px-2 py-0.5 rounded border border-red-200">
+                  {worker.phone} (مفعلة بالرقم القومي ✓)
+                </strong>
               </div>
               <div className="text-xs text-slate-700 pt-1">
                 إجمالي اليوميات المستلمة: <strong className="text-green-800 font-mono">{totalWagesEarned} ج.م</strong>

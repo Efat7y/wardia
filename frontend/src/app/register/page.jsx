@@ -7,14 +7,13 @@ import {
   ShieldCheck,
   UserPlus,
   Phone,
-  CreditCard,
   Camera,
-  Image as ImageIcon,
   AlertCircle,
   CheckCircle2,
   ArrowRight,
   Info,
   Check,
+  Smartphone,
 } from 'lucide-react';
 import { registerWorker } from '@/lib/store';
 
@@ -24,8 +23,6 @@ export default function WorkerRegisterPage() {
   const [fullName, setFullName] = useState('');
   const [nationalId, setNationalId] = useState('');
   const [phone, setPhone] = useState('');
-  const [meezaNumber, setMeezaNumber] = useState('');
-  const [meezaBank, setMeezaBank] = useState('كارت ميزة - البريد المصري');
   const [idFront, setIdFront] = useState(null);
   const [idBack, setIdBack] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
@@ -50,6 +47,13 @@ export default function WorkerRegisterPage() {
     setSuccessMsg('');
     setIsLoading(true);
 
+    const cleanName = fullName.trim();
+    if (!cleanName) {
+      setErrorMsg('يرجى كتابة الاسم كاملاً كما هو مدون في بطاقة الرقم القومي.');
+      setIsLoading(false);
+      return;
+    }
+
     const cleanId = nationalId.trim();
     if (cleanId.length !== 14 || !/^\d{14}$/.test(cleanId)) {
       setErrorMsg('الرقم القومي يجب أن يتكون من 14 رقماً بالضبط كما هو مدون ببطاقتك الشخصية.');
@@ -58,33 +62,25 @@ export default function WorkerRegisterPage() {
     }
 
     const cleanPhone = phone.trim();
-    if (cleanPhone.length !== 11 || !/^01[0125]\d{8}$/.test(cleanPhone)) {
-      setErrorMsg('رقم الموبايل يجب أن يتكون من 11 رقماً ويبدأ بـ (010, 011, 012, 015) لاستلام المحفظة والكاش.');
-      setIsLoading(false);
-      return;
-    }
-
-    if (!fullName.trim()) {
-      setErrorMsg('يرجى كتابة الاسم كاملاً كما هو مدون في بطاقة الرقم القومي.');
+    if (!/^010\d{8}$/.test(cleanPhone)) {
+      setErrorMsg('يشترط إدخال رقم فودافون كاش صحيح مكون من 11 رقماً ويبدأ بـ 010 (مثال: 01012345678).');
       setIsLoading(false);
       return;
     }
 
     const res = registerWorker({
-      fullName,
+      fullName: cleanName,
       nationalId: cleanId,
       phone: cleanPhone,
       idCardFront: idFront,
       idCardBack: idBack,
-      meezaCardNumber: meezaNumber,
-      meezaBankName: meezaBank,
     });
 
     if (res.success) {
       setSuccessMsg(res.message);
       setTimeout(() => {
         router.push('/');
-      }, 1000);
+      }, 900);
     } else {
       setErrorMsg(res.message);
       setIsLoading(false);
@@ -105,7 +101,7 @@ export default function WorkerRegisterPage() {
           إنشاء حساب عامل جديد
         </h2>
         <p className="mt-1 text-xs text-slate-600 font-medium">
-          سجل بياناتك للتوثيق الأمني بمصانع العاشر من رمضان واستلام يوميتك فورياً
+          سجل بياناتك للتوثيق الأمني بمصانع العاشر من رمضان واستلام يوميتك على فودافون كاش
         </p>
       </div>
 
@@ -130,7 +126,7 @@ export default function WorkerRegisterPage() {
           <div className="mb-4 bg-amber-50 border border-amber-200 text-amber-900 p-3 rounded-2xl text-xs leading-relaxed flex items-start gap-2">
             <Info className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
             <span>
-              <strong>تنبيه أمن بوابات العاشر:</strong> يجب إدخال اسمك الحقيقي ورقمك القومي بدقة حيث يتم مطابقتهم بالبطاقة الشخصية عند بوابات المصانع قبل الدخول.
+              <strong>شروط التوثيق:</strong> يجب إدخال اسمك الرباعي ورقمك القومي بدقة حيث يتم التحقق منهما عند بوابات المصانع قبل بدء الوردية.
             </span>
           </div>
 
@@ -150,66 +146,45 @@ export default function WorkerRegisterPage() {
               />
             </div>
 
-            {/* National ID & Phone */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-slate-800 font-extrabold mb-1">
-                  الرقم القومي (14 رقم):
-                </label>
-                <input
-                  type="text"
-                  required
-                  maxLength={14}
-                  placeholder="29801011234567"
-                  value={nationalId}
-                  onChange={(e) => setNationalId(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-900 font-mono font-bold focus:outline-none focus:border-green-600 focus:bg-white transition"
-                />
-              </div>
-
-              <div>
-                <label className="block text-slate-800 font-extrabold mb-1">
-                  رقم الموبايل (11 رقم):
-                </label>
-                <input
-                  type="tel"
-                  required
-                  maxLength={11}
-                  placeholder="01012345678"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-900 font-mono font-bold focus:outline-none focus:border-green-600 focus:bg-white transition"
-                />
-              </div>
+            {/* National ID */}
+            <div>
+              <label className="block text-slate-800 font-extrabold mb-1">
+                الرقم القومي (14 رقم):
+              </label>
+              <input
+                type="text"
+                required
+                maxLength={14}
+                placeholder="29801011234567"
+                value={nationalId}
+                onChange={(e) => setNationalId(e.target.value)}
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-900 font-mono font-bold focus:outline-none focus:border-green-600 focus:bg-white transition"
+              />
             </div>
 
-            {/* Meeza Card Linking (Optional) */}
-            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2.5">
-              <div className="flex items-center gap-1.5 text-slate-800 font-extrabold">
-                <CreditCard className="w-4 h-4 text-green-700" />
-                <span>ربط كارت ميزة لتحويل الأجر الفوري (اختياري):</span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <input
-                  type="text"
-                  maxLength={16}
-                  placeholder="رقم كارت ميزة (16 رقم)"
-                  value={meezaNumber}
-                  onChange={(e) => setMeezaNumber(e.target.value)}
-                  className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-900 font-mono font-bold focus:outline-none focus:border-green-600 text-xs"
-                />
-                <select
-                  value={meezaBank}
-                  onChange={(e) => setMeezaBank(e.target.value)}
-                  className="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-slate-800 font-bold focus:outline-none text-xs cursor-pointer"
-                >
-                  <option value="كارت ميزة - البريد المصري">كارت ميزة - البريد المصري</option>
-                  <option value="كارت ميزة - البنك الأهلي">كارت ميزة - البنك الأهلي المصري</option>
-                  <option value="كارت ميزة - بنك مصر">كارت ميزة - بنك مصر</option>
-                  <option value="كارت ميزة - بنك الإسكندرية">كارت ميزة - بنك الإسكندرية</option>
-                  <option value="كارت ميزة - البنك الزراعي">كارت ميزة - البنك الزراعي</option>
-                </select>
-              </div>
+            {/* Vodafone Cash Phone */}
+            <div className="bg-red-50/50 border border-red-100 rounded-2xl p-3 space-y-1.5">
+              <label className="block text-slate-900 font-extrabold flex items-center justify-between">
+                <span className="flex items-center gap-1.5 text-red-700">
+                  <Smartphone className="w-4 h-4 text-red-600" />
+                  رقم محفظة فودافون كاش (010xxxxxxxx):
+                </span>
+                <span className="text-[10px] text-red-600 font-bold bg-red-100 px-2 py-0.5 rounded-full">
+                  إلزامي
+                </span>
+              </label>
+              <input
+                type="tel"
+                required
+                maxLength={11}
+                placeholder="010xxxxxxxx"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                className="w-full bg-white border border-red-200 rounded-xl px-3.5 py-2.5 text-slate-900 font-mono font-bold focus:outline-none focus:border-red-600 transition"
+              />
+              <p className="text-[11px] text-red-800 leading-snug">
+                ⚠️ <strong>تنبيه هام:</strong> يُشترط أن يكون خط فودافون مسجلاً بنفس بطاقة الرقم القومي ومفعلاً به محفظة فودافون كاش، حتى يتم تحويل مستحقاتك ويومياتك فور انتهاء الوردية دون تأخير.
+              </p>
             </div>
 
             {/* ID Photos (Optional during registration) */}
@@ -266,7 +241,7 @@ export default function WorkerRegisterPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full mt-2 py-3 px-4 rounded-2xl bg-green-700 hover:bg-green-800 text-white font-extrabold text-sm shadow-md shadow-green-700/20 transition active:scale-98 disabled:opacity-50 flex items-center justify-center gap-2"
+              className="w-full mt-2 py-3 px-4 rounded-2xl bg-green-700 hover:bg-green-800 text-white font-extrabold text-sm shadow-md shadow-green-700/20 transition active:scale-98 disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
             >
               <UserPlus className="w-4 h-4 stroke-[2.5]" />
               <span>{isLoading ? 'جاري إنشاء الحساب...' : 'إنشاء حساب وتوثيق العامل الآن'}</span>
@@ -283,6 +258,17 @@ export default function WorkerRegisterPage() {
               تسجيل الدخول هنا
             </Link>
           </div>
+        </div>
+
+        {/* Back to Home */}
+        <div className="mt-5 text-center">
+          <Link
+            href="/"
+            className="text-xs font-bold text-slate-500 hover:text-slate-800 inline-flex items-center gap-1 transition"
+          >
+            <ArrowRight className="w-3.5 h-3.5 rotate-180" />
+            <span>العودة للرئيسية والورديات المتاحة</span>
+          </Link>
         </div>
       </div>
     </div>

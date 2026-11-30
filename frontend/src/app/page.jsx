@@ -345,9 +345,9 @@ export default function WorkerHomePage() {
                   <div className="w-12 h-12 rounded-2xl bg-green-50 text-green-700 flex items-center justify-center mx-auto">
                     <CreditCard className="w-6 h-6" />
                   </div>
-                  <h4 className="font-extrabold text-sm text-slate-900">محفظة يوميات كارت ميزة</h4>
+                  <h4 className="font-extrabold text-sm text-slate-900">محفظة يوميات فودافون كاش</h4>
                   <p className="text-xs text-slate-500 leading-relaxed">
-                    سجل دخولك لعرض رصيدك المالي، سحب الأرباح لمحفظة كاش أو كارت ميزة، وتتبع سجل اليوميات والأوفر تايم.
+                    سجل دخولك لعرض رصيدك المالي، سحب الأرباح لمحفظة فودافون كاش، وتتبع سجل اليوميات فور انتهاء الوردية.
                   </p>
                   <div className="flex items-center justify-center gap-2 pt-1 max-w-xs mx-auto">
                     <Link
@@ -374,28 +374,11 @@ export default function WorkerHomePage() {
             </div>
           )}
 
-          {/* Professional Footer for Factory / Gate Links */}
-          <footer className="pt-6 pb-20 border-t border-slate-200/80 text-center space-y-2">
+          {/* Clean Footer without Portal Links */}
+          <footer className="pt-6 pb-20 border-t border-slate-200/80 text-center">
             <p className="text-xs text-slate-500">
               منصة وردية - الشبكة المعتمدة لتشغيل العمالة الصناعية بمدينة العاشر من رمضان
             </p>
-            <div className="flex items-center justify-center gap-4 text-xs font-bold text-slate-600">
-              <Link
-                href="/factory/login"
-                className="hover:text-slate-900 underline flex items-center gap-1"
-              >
-                <Building2 className="w-3.5 h-3.5 text-slate-400" />
-                <span>بوابة أصحاب المصانع</span>
-              </Link>
-              <span>•</span>
-              <Link
-                href="/gate"
-                className="hover:text-slate-900 underline flex items-center gap-1"
-              >
-                <Shield className="w-3.5 h-3.5 text-slate-400" />
-                <span>بوابة مشرفي البوابات</span>
-              </Link>
-            </div>
           </footer>
         </div>
 

@@ -9,8 +9,8 @@ import { loadState, loginFactoryAccount } from '@/lib/store';
 export default function FactoryLoginPage() {
   const router = useRouter();
   const [state, setState] = useState(null);
-  const [email, setEmail] = useState('manager@amal-group.com');
-  const [password, setPassword] = useState('amal1234');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
@@ -18,13 +18,6 @@ export default function FactoryLoginPage() {
   useEffect(() => {
     setState(loadState());
   }, []);
-
-  const handleSelectFactory = (factory) => {
-    if (factory.manager_email) {
-      setEmail(factory.manager_email);
-      setPassword(factory.manager_password || 'amal1234');
-    }
-  };
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -71,26 +64,6 @@ export default function FactoryLoginPage() {
 
       <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md">
         <div className="bg-white py-7 px-6 shadow-xl rounded-3xl sm:px-9 border border-slate-200">
-          {/* Quick Account Switcher for Demo */}
-          <div className="mb-5 bg-slate-50 border border-slate-200 p-3 rounded-2xl">
-            <div className="text-[11px] font-extrabold text-slate-700 mb-1.5 flex items-center justify-between">
-              <span>اختر منشأة للتعبئة التلقائية:</span>
-              <span className="text-green-700 text-[10px]">حسابات معتمدة</span>
-            </div>
-            <select
-              onChange={(e) => {
-                const fac = state.factories.find((f) => f.id === Number(e.target.value));
-                if (fac) handleSelectFactory(fac);
-              }}
-              className="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-900 focus:outline-none"
-            >
-              {state.factories.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.name} ({f.industrial_zone})
-                </option>
-              ))}
-            </select>
-          </div>
 
           {errorMsg && (
             <div className="mb-4 bg-rose-50 border border-rose-200 text-rose-800 p-3 rounded-xl text-xs font-bold flex items-center gap-2">

@@ -78,9 +78,9 @@ export function AppHeader({ worker, onLogout }) {
 
                   <div className="py-2 space-y-1.5 text-[11px] text-slate-600">
                     <div className="flex items-center justify-between">
-                      <span>كارت ميزة:</span>
-                      <span className="font-bold text-slate-900">
-                        {worker.meeza_card_number ? 'مربوط ومفعل' : 'غير مربوط'}
+                      <span>محفظة فودافون كاش:</span>
+                      <span className="font-mono font-bold text-slate-900">
+                        {worker.phone}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
@@ -118,13 +118,6 @@ export function AppHeader({ worker, onLogout }) {
               >
                 <UserPlus className="w-3.5 h-3.5" />
                 <span>إنشاء حساب</span>
-              </Link>
-              <Link
-                href="/factory/login"
-                title="بوابة المصانع"
-                className="text-slate-500 hover:text-slate-800 p-1.5 rounded-xl hover:bg-slate-100 transition hidden sm:inline-flex"
-              >
-                <Building2 className="w-4 h-4" />
               </Link>
             </div>
           )}
