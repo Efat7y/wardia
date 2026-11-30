@@ -12,7 +12,7 @@ import {
   Building,
   Info,
 } from 'lucide-react';
-import { executeWorkerPayout } from '@/lib/store';
+import { executeWorkerPayout, getWalletProvider } from '@/lib/store';
 
 export function WalletLedgerView({ worker, ledger = [], onRefresh }) {
   const [payoutAmount, setPayoutAmount] = useState('350');
@@ -20,6 +20,18 @@ export function WalletLedgerView({ worker, ledger = [], onRefresh }) {
   const [isLoading, setIsLoading] = useState(false);
 
   const workerLedger = ledger.filter((item) => item.worker_id === worker?.id);
+  const providerName = getWalletProvider(worker?.phone);
+
+  const getBadgeStyle = (phone) => {
+    if (!phone) return { bg: 'bg-emerald-600', label: 'كاش' };
+    if (phone.startsWith('010')) return { bg: 'bg-red-600', label: 'فودافون' };
+    if (phone.startsWith('011')) return { bg: 'bg-emerald-600', label: 'اتصالات' };
+    if (phone.startsWith('012')) return { bg: 'bg-amber-600', label: 'أورنج' };
+    if (phone.startsWith('015')) return { bg: 'bg-purple-600', label: 'WE وي' };
+    return { bg: 'bg-slate-700', label: 'كاش' };
+  };
+
+  const badge = getBadgeStyle(worker?.phone);
 
   // Request Payout
   const handleRequestPayout = (e) => {
@@ -40,8 +52,8 @@ export function WalletLedgerView({ worker, ledger = [], onRefresh }) {
       return;
     }
 
-    const destination = worker?.phone || 'فودافون كاش';
-    const res = executeWorkerPayout(worker?.id, payoutAmount, 'VODAFONE_CASH', destination);
+    const destination = worker?.phone || 'المحفظة الإلكترونية';
+    const res = executeWorkerPayout(worker?.id, payoutAmount, 'WALLET', destination);
     setPayoutMessage(res.message);
     setIsLoading(false);
 
@@ -70,15 +82,17 @@ export function WalletLedgerView({ worker, ledger = [], onRefresh }) {
           <p className="text-xs text-green-100 mt-1">يُضاف أجر الوردية تلقائياً فور تسجيل الحضور ببوابة المصنع</p>
         </div>
 
-        {/* Vodafone Cash Wallet Details Box */}
+        {/* Mobile Wallet Details Box */}
         <div className="bg-white/10 backdrop-blur-xs p-3.5 rounded-2xl space-y-3">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-red-600 text-white flex items-center justify-center font-black text-xs shadow-xs">
-                VF
+            <div className="flex items-center gap-2.5">
+              <div className={`w-9 h-9 rounded-xl ${badge.bg} text-white flex items-center justify-center font-bold text-xs shadow-xs`}>
+                {badge.label}
               </div>
               <div>
-                <div className="text-xs font-extrabold text-white">محفظة فودافون كاش المعتمدة</div>
+                <div className="text-xs font-extrabold text-white">
+                  محفظة {providerName} المعتمدة
+                </div>
                 <div className="text-[11px] text-green-200 font-mono font-bold">{worker?.phone}</div>
               </div>
             </div>
@@ -90,7 +104,7 @@ export function WalletLedgerView({ worker, ledger = [], onRefresh }) {
           {/* Amount and Payout Form */}
           <form onSubmit={handleRequestPayout} className="space-y-2 pt-1">
             <label className="block text-[11px] text-green-100 font-bold">
-              تحديد المبلغ المراد تحويله لكاش:
+              تحديد المبلغ المراد تحويله للمحفظة:
             </label>
             <div className="flex gap-2">
               <input
@@ -107,8 +121,8 @@ export function WalletLedgerView({ worker, ledger = [], onRefresh }) {
                 disabled={isLoading || (worker?.wallet_balance || 0) <= 0}
                 className="flex-1 bg-white hover:bg-slate-100 disabled:opacity-50 text-green-900 font-black text-xs py-2 px-3 rounded-xl transition shadow-xs active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                <Smartphone className="w-3.5 h-3.5 text-red-600" />
-                <span>{isLoading ? 'جاري التحويل...' : 'تحويل فوري لفودافون كاش'}</span>
+                <Smartphone className="w-3.5 h-3.5 text-emerald-700" />
+                <span>{isLoading ? 'جاري التحويل...' : 'تحويل فوري للمحفظة كاش'}</span>
               </button>
             </div>
           </form>
@@ -136,7 +150,7 @@ export function WalletLedgerView({ worker, ledger = [], onRefresh }) {
       <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs text-slate-600 flex items-start gap-2">
         <ShieldCheck className="w-4 h-4 text-green-700 shrink-0 mt-0.5" />
         <span className="leading-relaxed">
-          <strong>ضمان التحويل الفوري:</strong> يتم إرسال أرباحك مباشرة إلى محفظة فودافون كاش المسجلة بنفس بطاقتك الشخصية بدون أي خصومات أو رسوم تحويل إضافية.
+          <strong>ضمان التحويل الفوري:</strong> يتم إرسال أرباحك مباشرة إلى محفظتك الإلكترونية المسجلة بنفس بطاقتك الشخصية (فودافون كاش، اتصالات كاش، أورنج كاش، وي باي) بدون أي خصومات أو رسوم تحويل إضافية.
         </span>
       </div>
 
@@ -162,7 +176,7 @@ export function WalletLedgerView({ worker, ledger = [], onRefresh }) {
                       className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm ${
                         isCredit
                           ? 'bg-green-100 text-green-700'
-                          : 'bg-red-100 text-red-700'
+                          : 'bg-emerald-100 text-emerald-700'
                       }`}
                     >
                       {isCredit ? (
@@ -173,10 +187,10 @@ export function WalletLedgerView({ worker, ledger = [], onRefresh }) {
                     </div>
                     <div>
                       <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                        <span>{isCredit ? 'يومية وردية عمل' : 'تحويل فودافون كاش'}</span>
+                        <span>{isCredit ? 'يومية وردية عمل' : 'تحويل كاش للمحفظة'}</span>
                         {!isCredit && (
-                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-red-50 text-red-700 font-medium">
-                            فودافون كاش
+                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 font-medium">
+                            كاش إلكتروني
                           </span>
                         )}
                       </div>

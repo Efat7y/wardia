@@ -17,7 +17,7 @@ import {
   FileText,
   BadgeCheck,
 } from 'lucide-react';
-import { updateWorkerStatus } from '@/lib/store';
+import { updateWorkerStatus, getWalletProvider } from '@/lib/store';
 
 export function WorkerDossierModal({
   isOpen,
@@ -139,12 +139,12 @@ export function WorkerDossierModal({
               </div>
             </div>
 
-            {/* Financial & Vodafone Cash Status */}
+            {/* Financial & Mobile Wallet Status */}
             <div className="space-y-1">
               <span className="text-[11px] text-slate-500 font-bold block">الماليات والوسائل:</span>
               <div className="text-xs text-slate-800">
-                محفظة فودافون كاش:{' '}
-                <strong className="font-mono text-red-700 bg-red-50 px-2 py-0.5 rounded border border-red-200">
+                المحفظة الإلكترونية ({getWalletProvider(worker.phone)}):{' '}
+                <strong className="font-mono text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                   {worker.phone} (مفعلة بالرقم القومي ✓)
                 </strong>
               </div>

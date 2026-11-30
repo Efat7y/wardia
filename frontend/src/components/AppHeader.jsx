@@ -78,7 +78,7 @@ export function AppHeader({ worker, onLogout }) {
 
                   <div className="py-2 space-y-1.5 text-[11px] text-slate-600">
                     <div className="flex items-center justify-between">
-                      <span>محفظة فودافون كاش:</span>
+                      <span>المحفظة الإلكترونية (كاش):</span>
                       <span className="font-mono font-bold text-slate-900">
                         {worker.phone}
                       </span>

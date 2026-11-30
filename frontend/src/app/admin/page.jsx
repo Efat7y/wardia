@@ -675,7 +675,7 @@ export default function AdminOpsDashboard() {
 
                     <div className="bg-white p-2 rounded-xl border border-slate-100 flex items-center justify-between text-[11px]">
                       <div>
-                        فودافون كاش: <span className="font-mono font-bold text-red-600">{worker.phone}</span>
+                        محفظة كاش: <span className="font-mono font-bold text-emerald-700">{worker.phone}</span>
                       </div>
                       <div>
                         انضباط: <strong className="text-green-700 font-mono">{worker.attendance_score}%</strong>
@@ -704,7 +704,7 @@ export default function AdminOpsDashboard() {
                   <tr>
                     <th className="p-3.5">العامل</th>
                     <th className="p-3.5">الرقم القومي (14 رقم)</th>
-                    <th className="p-3.5">محفظة فودافون كاش</th>
+                    <th className="p-3.5">المحفظة الإلكترونية (كاش)</th>
                     <th className="p-3.5">تقييم الانضباط</th>
                     <th className="p-3.5">رصيد المحفظة</th>
                     <th className="p-3.5">الحالة الأمنية</th>
@@ -729,9 +729,9 @@ export default function AdminOpsDashboard() {
                           {worker.national_id}
                         </td>
 
-                        <td className="p-3.5 font-mono text-red-700 font-bold">
-                          <span className="text-[11px] bg-red-50 border border-red-200 px-2 py-0.5 rounded-md">
-                            {worker.phone} (فودافون كاش)
+                        <td className="p-3.5 font-mono text-emerald-800 font-bold">
+                          <span className="text-[11px] bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+                            {worker.phone} (كاش ✓)
                           </span>
                         </td>
 

@@ -38,10 +38,10 @@ export function WorkerAuthModal({ isOpen, onClose, currentWorker, workers = [], 
       return;
     }
 
-    // Validate 11 digits Vodafone Cash phone
+    // Validate 11 digits Egyptian Mobile Wallet
     const cleanPhone = phone.trim();
-    if (!/^010\d{8}$/.test(cleanPhone)) {
-      setError('يشترط إدخال رقم فودافون كاش صحيح مكون من 11 رقماً ويبدأ بـ 010.');
+    if (!/^01[0125]\d{8}$/.test(cleanPhone)) {
+      setError('يشترط إدخال رقم محفظة إلكترونية صحيح مكون من 11 رقماً ويبدأ بـ (010, 011, 012, 015).');
       return;
     }
 
@@ -88,7 +88,7 @@ export function WorkerAuthModal({ isOpen, onClose, currentWorker, workers = [], 
 
         {/* Security Warning Notice */}
         <div className="bg-amber-50 border border-amber-200 text-amber-900 p-2.5 rounded-xl text-[11px] leading-relaxed mb-3">
-          <strong>تنبيه هام:</strong> يُشترط أن يكون رقم الموبايل خط فودافون كاش (010) مسجلاً بنفس بطاقة الرقم القومي لاستلام اليوميات فورياً.
+          <strong>تنبيه هام:</strong> يُشترط أن يكون رقم الموبايل مسجلاً بنفس بطاقة الرقم القومي ومفعلاً به محفظة إلكترونية (فودافون، اتصالات، أورنج، وي) لاستلام اليوميات فورياً.
         </div>
 
         {/* Form */}
@@ -119,12 +119,12 @@ export function WorkerAuthModal({ isOpen, onClose, currentWorker, workers = [], 
           </div>
 
           <div>
-            <label className="block text-slate-700 font-bold mb-1">رقم محفظة فودافون كاش (010xxxxxxxx):</label>
+            <label className="block text-slate-700 font-bold mb-1">رقم المحفظة الإلكترونية كاش (01xxxxxxxxx):</label>
             <input
               type="text"
               required
               maxLength={11}
-              placeholder="01012345678"
+              placeholder="010 / 011 / 012 / 015"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 font-mono font-bold tracking-wider focus:outline-none focus:border-green-600"

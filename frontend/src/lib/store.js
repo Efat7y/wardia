@@ -879,7 +879,20 @@ export function loginWorker(identifier) {
 }
 
 /**
- * Dedicated Worker Registration (Vodafone Cash Only)
+ * Helper to identify Egyptian Mobile Wallet Provider
+ */
+export function getWalletProvider(phone) {
+  if (!phone) return 'محفظة إلكترونية';
+  const clean = phone.trim().replace(/\s+/g, '');
+  if (clean.startsWith('010')) return 'فودافون كاش';
+  if (clean.startsWith('011')) return 'اتصالات كاش';
+  if (clean.startsWith('012')) return 'أورنج كاش';
+  if (clean.startsWith('015')) return 'WE Pay (وي)';
+  return 'محفظة إلكترونية (كاش)';
+}
+
+/**
+ * Dedicated Worker Registration (All Egyptian Mobile Wallets)
  */
 export function registerWorker({
   fullName,
@@ -896,10 +909,10 @@ export function registerWorker({
     return { success: false, message: 'الرقم القومي يجب أن يتكون من 14 رقماً بالضبط كما في بطاقتك الشخصية.' };
   }
 
-  if (cleanPhone.length !== 11 || !/^010\d{8}$/.test(cleanPhone)) {
+  if (cleanPhone.length !== 11 || !/^01[0125]\d{8}$/.test(cleanPhone)) {
     return {
       success: false,
-      message: 'رقم الموبايل يجب أن يتكون من 11 رقماً ويبدأ بـ (010) ويشترط أن يكون مسجلاً بنفس البطاقة وبه محفظة فودافون كاش مفعلة.',
+      message: 'رقم الموبايل يجب أن يتكون من 11 رقماً ويبدأ بـ (010, 011, 012, 015) ويشترط أن يكون مسجلاً بنفس البطاقة وبه محفظة إلكترونية مفعلة.',
     };
   }
 
@@ -916,6 +929,8 @@ export function registerWorker({
     };
   }
 
+  const walletProviderName = getWalletProvider(cleanPhone);
+
   // Call Laravel backend
   fetch(`${API_BASE}/workers/login-register`, {
     method: 'POST',
@@ -927,7 +942,7 @@ export function registerWorker({
       id_card_front: idCardFront,
       id_card_back: idCardBack,
       meeza_card_number: null,
-      meeza_bank_name: 'فودافون كاش',
+      meeza_bank_name: walletProviderName,
     }),
   })
     .then((r) => r.json())
@@ -944,7 +959,7 @@ export function registerWorker({
     id_card_front: idCardFront,
     id_card_back: idCardBack,
     meeza_card_number: null,
-    meeza_bank_name: 'محفظة فودافون كاش',
+    meeza_bank_name: walletProviderName,
     attendance_score: 100.0,
     status: 'active',
     wallet_balance: 0.0,
@@ -957,7 +972,7 @@ export function registerWorker({
 
   return {
     success: true,
-    message: 'تم إنشاء حسابك وتوثيقه بنجاح! يمكنك الآن حجز الورديات واستلام يومياتك مباشرة على محفظة فودافون كاش.',
+    message: `تم إنشاء حسابك وتوثيقه بنجاح! يمكنك الآن حجز الورديات واستلام يومياتك مباشرة على ${walletProviderName}.`,
     worker: newWorker,
   };
 }
@@ -1088,14 +1103,15 @@ export function executeWorkerPayout(workerId, amount, method, destination) {
     return { success: false, message: 'رصيدك الحالي لا يكفي لهذا المبلغ' };
   }
 
-  const notes = `تحويل نقدي لمحفظة فودافون كاش (${destination})`;
+  const providerName = getWalletProvider(destination || worker.phone);
+  const notes = `تحويل نقدي للمحفظة الإلكترونية (${providerName} - ${destination})`;
 
   const newEntry = {
     id: Date.now(),
     worker_id: worker.id,
     shift_booking_id: 0,
     transaction_type: 'PAYOUT',
-    payout_method: 'VODAFONE_CASH',
+    payout_method: 'WALLET',
     amount: -numAmount,
     notes,
     created_at: new Date().toISOString(),
@@ -1107,7 +1123,7 @@ export function executeWorkerPayout(workerId, amount, method, destination) {
 
   return {
     success: true,
-    message: `تم تحويل ${numAmount} ج.م فورياً إلى محفظة فودافون كاش (${destination}) بنجاح!`,
+    message: `تم تحويل ${numAmount} ج.م فورياً إلى ${providerName} (${destination}) بنجاح!`,
     newBalance: worker.wallet_balance,
   };
 }

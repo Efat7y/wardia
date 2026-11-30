@@ -62,8 +62,8 @@ export default function WorkerRegisterPage() {
     }
 
     const cleanPhone = phone.trim();
-    if (!/^010\d{8}$/.test(cleanPhone)) {
-      setErrorMsg('يشترط إدخال رقم فودافون كاش صحيح مكون من 11 رقماً ويبدأ بـ 010 (مثال: 01012345678).');
+    if (!/^01[0125]\d{8}$/.test(cleanPhone)) {
+      setErrorMsg('يشترط إدخال رقم موبايل مصري صحيح مكون من 11 رقماً يبدأ بـ (010, 011, 012, 015) وبه محفظة إلكترونية مفعلة.');
       setIsLoading(false);
       return;
     }
@@ -101,7 +101,7 @@ export default function WorkerRegisterPage() {
           إنشاء حساب عامل جديد
         </h2>
         <p className="mt-1 text-xs text-slate-600 font-medium">
-          سجل بياناتك للتوثيق الأمني بمصانع العاشر من رمضان واستلام يوميتك على فودافون كاش
+          سجل بياناتك للتوثيق الأمني بمصانع العاشر واستلام يوميتك فورياً على محفظتك الإلكترونية كاش
         </p>
       </div>
 
@@ -162,28 +162,37 @@ export default function WorkerRegisterPage() {
               />
             </div>
 
-            {/* Vodafone Cash Phone */}
-            <div className="bg-red-50/50 border border-red-100 rounded-2xl p-3 space-y-1.5">
-              <label className="block text-slate-900 font-extrabold flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-red-700">
-                  <Smartphone className="w-4 h-4 text-red-600" />
-                  رقم محفظة فودافون كاش (010xxxxxxxx):
+            {/* Mobile Wallet Phone (All Providers) */}
+            <div className="bg-emerald-50/60 border border-emerald-200/80 rounded-2xl p-3 space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="text-slate-900 font-extrabold flex items-center gap-1.5 text-emerald-900">
+                  <Smartphone className="w-4 h-4 text-emerald-700" />
+                  رقم المحفظة الإلكترونية (كاش):
+                </label>
+                <span className="text-[10px] text-emerald-700 font-bold bg-emerald-100 border border-emerald-300 px-2 py-0.5 rounded-full">
+                  إلزامي لاستلام الأجر
                 </span>
-                <span className="text-[10px] text-red-600 font-bold bg-red-100 px-2 py-0.5 rounded-full">
-                  إلزامي
-                </span>
-              </label>
+              </div>
+
               <input
                 type="tel"
                 required
                 maxLength={11}
-                placeholder="010xxxxxxxx"
+                placeholder="مثال: 010xxxxxxxx أو 011 أو 012 أو 015"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full bg-white border border-red-200 rounded-xl px-3.5 py-2.5 text-slate-900 font-mono font-bold focus:outline-none focus:border-red-600 transition"
+                className="w-full bg-white border border-emerald-300 rounded-xl px-3.5 py-2.5 text-slate-900 font-mono font-bold focus:outline-none focus:border-emerald-600 transition"
               />
-              <p className="text-[11px] text-red-800 leading-snug">
-                ⚠️ <strong>تنبيه هام:</strong> يُشترط أن يكون خط فودافون مسجلاً بنفس بطاقة الرقم القومي ومفعلاً به محفظة فودافون كاش، حتى يتم تحويل مستحقاتك ويومياتك فور انتهاء الوردية دون تأخير.
+
+              <div className="flex flex-wrap gap-1 text-[10px] text-slate-600 font-bold pt-0.5">
+                <span className="bg-white border border-slate-200 px-2 py-0.5 rounded-md text-red-600">فودافون كاش (010)</span>
+                <span className="bg-white border border-slate-200 px-2 py-0.5 rounded-md text-emerald-600">اتصالات كاش (011)</span>
+                <span className="bg-white border border-slate-200 px-2 py-0.5 rounded-md text-orange-600">أورنج كاش (012)</span>
+                <span className="bg-white border border-slate-200 px-2 py-0.5 rounded-md text-purple-600">وي باي WE (015)</span>
+              </div>
+
+              <p className="text-[11px] text-emerald-900 leading-snug">
+                ⚠️ <strong>شرط أساسي:</strong> يُشترط أن يكون خط الموبايل مسجلاً بنفس بطاقة الرقم القومي ومفعلاً به محفظة إلكترونية كاش، لتحويل مستحقاتك ويومياتك فور انتهاء الوردية دون تأخير.
               </p>
             </div>
 

@@ -345,9 +345,9 @@ export default function WorkerHomePage() {
                   <div className="w-12 h-12 rounded-2xl bg-green-50 text-green-700 flex items-center justify-center mx-auto">
                     <CreditCard className="w-6 h-6" />
                   </div>
-                  <h4 className="font-extrabold text-sm text-slate-900">محفظة يوميات فودافون كاش</h4>
+                  <h4 className="font-extrabold text-sm text-slate-900">محفظة يوميات كاش الإلكترونية</h4>
                   <p className="text-xs text-slate-500 leading-relaxed">
-                    سجل دخولك لعرض رصيدك المالي، سحب الأرباح لمحفظة فودافون كاش، وتتبع سجل اليوميات فور انتهاء الوردية.
+                    سجل دخولك لعرض رصيدك المالي، سحب الأرباح لمحفظتك الإلكترونية (فودافون كاش، اتصالات، أورنج، وي)، وتتبع سجل اليوميات فور انتهاء الوردية.
                   </p>
                   <div className="flex items-center justify-center gap-2 pt-1 max-w-xs mx-auto">
                     <Link

@@ -28,7 +28,7 @@ export default function WorkerLoginPage() {
 
     const clean = identifier.trim().replace(/\s+/g, '');
     if (!clean) {
-      setErrorMsg('يرجى إدخال الرقم القومي أو رقم محفظة فودافون كاش.');
+      setErrorMsg('يرجى إدخال الرقم القومي أو رقم المحفظة الإلكترونية.');
       setIsLoading(false);
       return;
     }
@@ -83,13 +83,13 @@ export default function WorkerLoginPage() {
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
               <label className="block text-xs font-extrabold text-slate-800 mb-1.5">
-                الرقم القومي (14 رقم) أو رقم فودافون كاش:
+                الرقم القومي (14 رقم) أو رقم المحفظة الإلكترونية (كاش):
               </label>
               <div className="relative">
                 <input
                   type="text"
                   required
-                  placeholder="29801011234567 أو 010xxxxxxxx"
+                  placeholder="29801011234567 أو 01xxxxxxxxx"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-3 text-slate-900 font-mono font-bold text-sm focus:outline-none focus:border-green-600 focus:bg-white transition"
@@ -97,7 +97,7 @@ export default function WorkerLoginPage() {
                 <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
               </div>
               <p className="text-[11px] text-slate-500 mt-1">
-                * الدخول الفوري ببيانات بطاقتك أو رقم محفظتك المسجل دون الحاجة لكلمة مرور.
+                * الدخول الفوري ببيانات بطاقتك أو رقم محفظتك الإلكترونية المسجل دون الحاجة لكلمة مرور.
               </p>
             </div>
 
