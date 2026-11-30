@@ -32,6 +32,7 @@ import {
   Layers,
   ChevronRight,
   Shield,
+  LogOut,
 } from 'lucide-react';
 import {
   loadState,
@@ -41,6 +42,8 @@ import {
   createFactory,
   updateWorkerStatus,
   TENTH_OF_RAMADAN_ZONES,
+  logoutAdmin,
+  isAdminLoggedIn,
 } from '@/lib/store';
 import { OfficialRosterPrintModal } from '@/components/OfficialRosterPrintModal';
 import { WorkerDossierModal } from '@/components/WorkerDossierModal';
@@ -339,6 +342,16 @@ export default function AdminOpsDashboard() {
               <Plus className="w-3.5 h-3.5 stroke-[3]" />
               <span>إضافة وردية</span>
             </button>
+
+            <Link
+              href="/admin/login"
+              onClick={() => logoutAdmin()}
+              title="تسجيل الخروج من لوحة الإدارة"
+              className="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs px-3 py-2 rounded-xl flex items-center gap-1.5 transition shadow-xs"
+            >
+              <LogOut className="w-3.5 h-3.5 text-rose-600" />
+              <span className="hidden sm:inline">خروج</span>
+            </Link>
           </div>
         </div>
 

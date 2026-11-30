@@ -45,9 +45,9 @@ export default function WorkerHomePage() {
     );
   }
 
-  const activeWorker = state.workers.find((w) => w.id === state.activeWorkerId) || state.workers[0];
-  const workerBookings = state.bookings.filter((b) => b.worker_id === activeWorker.id);
-  const latestBooking = workerBookings[0];
+  const activeWorker = state.workers.find((w) => w.id === state.activeWorkerId) || null;
+  const workerBookings = activeWorker ? state.bookings.filter((b) => b.worker_id === activeWorker.id) : [];
+  const latestBooking = workerBookings[0] || null;
   const latestShift = latestBooking
     ? state.shifts.find((s) => s.id === latestBooking.shift_id)
     : null;
@@ -63,6 +63,15 @@ export default function WorkerHomePage() {
   });
 
   const handleBook = (shiftId) => {
+    if (!activeWorker) {
+      setToast({
+        success: false,
+        message: 'يجب تسجيل الدخول أو إنشاء حساب عامل جديد أولاً لتتمكن من حجز الوردية!',
+      });
+      setTimeout(() => setToast(null), 4500);
+      return;
+    }
+
     const res = bookShift(shiftId, activeWorker.id);
     setToast(res);
     refreshState();
@@ -72,7 +81,7 @@ export default function WorkerHomePage() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-['Cairo',sans-serif]">
       {/* Worker App Header */}
-      <AppHeader worker={activeWorker} />
+      <AppHeader worker={activeWorker} onLogout={refreshState} />
 
       {/* Main Container */}
       <main className="flex-1 w-full max-w-xl mx-auto p-4">
@@ -96,43 +105,74 @@ export default function WorkerHomePage() {
 
         {/* Worker Interface Exclusive Content */}
         <div className="space-y-4">
-          {/* Welcome Banner with Quick QR Access */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-4 flex items-center justify-between shadow-xs">
-            <div>
-              <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
-                <MapPin className="w-3.5 h-3.5 text-green-600" />
-                <span>مدينة العاشر من رمضان</span>
+          {/* Welcome Banner or Guest Sign-up CTA */}
+          {activeWorker ? (
+            <div className="bg-white border border-slate-200 rounded-2xl p-4 flex items-center justify-between shadow-xs">
+              <div>
+                <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
+                  <MapPin className="w-3.5 h-3.5 text-green-600" />
+                  <span>مدينة العاشر من رمضان</span>
+                </div>
+                <div className="text-base font-black text-slate-900 mt-0.5">
+                  أهلاً بك، {activeWorker.full_name}
+                </div>
+                <div className="flex items-center gap-1.5 mt-1 text-[11px] font-mono text-slate-500">
+                  <span>الرقم القومي: <strong className="text-slate-800">{activeWorker.national_id}</strong></span>
+                  <span>•</span>
+                  <span>كاش: <strong className="text-slate-800">{activeWorker.phone}</strong></span>
+                  <button
+                    onClick={() => setIsAuthModalOpen(true)}
+                    className="text-green-700 font-bold underline mr-1 text-[10px]"
+                  >
+                    تغيير البطاقة
+                  </button>
+                </div>
               </div>
-              <div className="text-base font-black text-slate-900 mt-0.5">
-                أهلاً بك، {activeWorker.full_name}
-              </div>
-              <div className="flex items-center gap-1.5 mt-1 text-[11px] font-mono text-slate-500">
-                <span>الرقم القومي: <strong className="text-slate-800">{activeWorker.national_id}</strong></span>
-                <span>•</span>
-                <span>كاش: <strong className="text-slate-800">{activeWorker.phone}</strong></span>
+
+              {latestBooking ? (
                 <button
-                  onClick={() => setIsAuthModalOpen(true)}
-                  className="text-green-700 font-bold underline mr-1 text-[10px]"
+                  onClick={() => setIsQrModalOpen(true)}
+                  className="bg-green-700 hover:bg-green-800 text-white font-extrabold text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 shadow-xs transition active:scale-95"
                 >
-                  تغيير البطاقة
+                  <QrCode className="w-4 h-4" />
+                  <span>كود الحضور</span>
                 </button>
+              ) : (
+                <span className="text-[11px] font-bold text-slate-400 bg-slate-100 px-3 py-1.5 rounded-xl">
+                  لا توجد حجوزات اليوم
+                </span>
+              )}
+            </div>
+          ) : (
+            <div className="bg-gradient-to-r from-slate-900 via-green-950 to-slate-900 text-white rounded-3xl p-5 shadow-lg space-y-3 border border-slate-800">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] bg-green-500/20 text-green-300 font-bold px-3 py-1 rounded-full border border-green-500/30">
+                  منظومة عمال اليومية والتشغيل
+                </span>
+                <span className="text-xs text-slate-400 font-mono">مدينة العاشر من رمضان</span>
+              </div>
+              <div>
+                <h3 className="font-black text-lg text-white">انضم لأكثر من 500+ عامل معتمد</h3>
+                <p className="text-xs text-slate-300 mt-1 leading-relaxed">
+                  سجل حسابك مجاناً بالرقم القومي لحجز الورديات في مصانع العاشر، واستلام يوميتك فورياً على كارت ميزة أو محفظة كاش فور انتهاء الوردية.
+                </p>
+              </div>
+              <div className="flex items-center gap-2 pt-1">
+                <Link
+                  href="/login"
+                  className="flex-1 py-2.5 rounded-xl bg-white text-slate-900 font-black text-xs text-center hover:bg-slate-100 transition shadow-xs"
+                >
+                  تسجيل الدخول
+                </Link>
+                <Link
+                  href="/register"
+                  className="flex-1 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white font-black text-xs text-center transition shadow-xs"
+                >
+                  إنشاء حساب عامل جديد
+                </Link>
               </div>
             </div>
-
-            {latestBooking ? (
-              <button
-                onClick={() => setIsQrModalOpen(true)}
-                className="bg-green-700 hover:bg-green-800 text-white font-extrabold text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 shadow-xs transition active:scale-95"
-              >
-                <QrCode className="w-4 h-4" />
-                <span>كود الحضور</span>
-              </button>
-            ) : (
-              <span className="text-[11px] font-bold text-slate-400 bg-slate-100 px-3 py-1.5 rounded-xl">
-                لا توجد حجوزات اليوم
-              </span>
-            )}
-          </div>
+          )}
 
           {/* TAB 1: Available Shifts in 10th of Ramadan */}
           {workerTab === 'shifts' && (
@@ -174,9 +214,11 @@ export default function WorkerHomePage() {
                 {filteredShifts.length > 0 ? (
                   filteredShifts.map((shift) => {
                     const factory = state.factories.find((f) => f.id === shift.factory_id);
-                    const isBooked = state.bookings.some(
-                      (b) => b.shift_id === shift.id && b.worker_id === activeWorker.id
-                    );
+                    const isBooked = activeWorker
+                      ? state.bookings.some(
+                          (b) => b.shift_id === shift.id && b.worker_id === activeWorker.id
+                        )
+                      : false;
 
                     return (
                       <MobileShiftCard
@@ -201,68 +243,96 @@ export default function WorkerHomePage() {
           {/* TAB 2: Worker Bookings */}
           {workerTab === 'my-shifts' && (
             <div className="space-y-3 pb-24">
-              <div className="text-xs font-bold text-slate-600 px-1">
-                الورديات المحجوزة لك في العاشر من رمضان ({workerBookings.length}):
-              </div>
-
-              {workerBookings.length === 0 ? (
+              {!activeWorker ? (
                 <div className="bg-white border border-slate-200 rounded-3xl p-8 text-center space-y-3">
-                  <p className="text-xs text-slate-500">لم تحجز أي وردية حتى الآن.</p>
-                  <button
-                    onClick={() => setWorkerTab('shifts')}
-                    className="bg-green-700 text-white font-bold text-xs px-4 py-2 rounded-xl"
-                  >
-                    تصفح ورديات العاشر من رمضان
-                  </button>
+                  <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
+                    <AlertCircle className="w-6 h-6" />
+                  </div>
+                  <h4 className="font-extrabold text-sm text-slate-900">سجل الدخول لعرض وردياتك</h4>
+                  <p className="text-xs text-slate-500">
+                    يجب تسجيل الدخول أو إنشاء حساب لعرض الورديات المحجوزة لك وتوليد كود الحضور للبوابة.
+                  </p>
+                  <div className="flex items-center justify-center gap-2 pt-1 max-w-xs mx-auto">
+                    <Link
+                      href="/login"
+                      className="flex-1 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs text-center"
+                    >
+                      تسجيل الدخول
+                    </Link>
+                    <Link
+                      href="/register"
+                      className="flex-1 py-2 rounded-xl bg-green-700 text-white font-bold text-xs text-center"
+                    >
+                      إنشاء حساب
+                    </Link>
+                  </div>
                 </div>
               ) : (
-                <div className="space-y-2.5">
-                  {workerBookings.map((booking) => {
-                    const shift = state.shifts.find((s) => s.id === booking.shift_id);
-                    const factory = state.factories.find((f) => f.id === shift?.factory_id);
-                    const isAttended = booking.status === 'attended';
+                <>
+                  <div className="text-xs font-bold text-slate-600 px-1">
+                    الورديات المحجوزة لك في العاشر من رمضان ({workerBookings.length}):
+                  </div>
 
-                    return (
-                      <div
-                        key={booking.id}
-                        className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-xs"
+                  {workerBookings.length === 0 ? (
+                    <div className="bg-white border border-slate-200 rounded-3xl p-8 text-center space-y-3">
+                      <p className="text-xs text-slate-500">لم تحجز أي وردية حتى الآن.</p>
+                      <button
+                        onClick={() => setWorkerTab('shifts')}
+                        className="bg-green-700 text-white font-bold text-xs px-4 py-2 rounded-xl"
                       >
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-slate-500">{factory?.name}</span>
-                          {isAttended ? (
-                            <span className="text-xs font-bold text-green-700 bg-green-50 px-2.5 py-0.5 rounded-md">
-                              ✓ تم تسجيل الحضور
-                            </span>
-                          ) : (
-                            <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-md">
-                              حجز مؤكد - جاهز للدخول
-                            </span>
-                          )}
-                        </div>
+                        تصفح ورديات العاشر من رمضان
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {workerBookings.map((booking) => {
+                        const shift = state.shifts.find((s) => s.id === booking.shift_id);
+                        const factory = state.factories.find((f) => f.id === shift?.factory_id);
+                        const isAttended = booking.status === 'attended';
 
-                        <div>
-                          <h4 className="font-extrabold text-sm text-slate-900">{shift?.title}</h4>
-                          <p className="text-xs text-slate-500 mt-0.5">
-                            {factory?.industrial_zone} • {shift?.shift_date} من {shift?.start_time} إلى {shift?.end_time}
-                          </p>
-                        </div>
-
-                        <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-                          <div className="font-black text-green-700 font-mono text-sm">
-                            {shift?.worker_wage} جنيه
-                          </div>
-                          <button
-                            onClick={() => setIsQrModalOpen(true)}
-                            className="bg-green-700 hover:bg-green-800 text-white font-bold text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-xs transition"
+                        return (
+                          <div
+                            key={booking.id}
+                            className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-xs"
                           >
-                            <QrCode className="w-4 h-4" />
-                            <span>كود الحضور بالبوابة</span>
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-bold text-slate-500">{factory?.name}</span>
+                              {isAttended ? (
+                                <span className="text-xs font-bold text-green-700 bg-green-50 px-2.5 py-0.5 rounded-md">
+                                  ✓ تم تسجيل الحضور
+                                </span>
+                              ) : (
+                                <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-md">
+                                  حجز مؤكد - جاهز للدخول
+                                </span>
+                              )}
+                            </div>
+
+                            <div>
+                              <h4 className="font-extrabold text-sm text-slate-900">{shift?.title}</h4>
+                              <p className="text-xs text-slate-500 mt-0.5">
+                                {factory?.industrial_zone} • {shift?.shift_date} من {shift?.start_time} إلى {shift?.end_time}
+                              </p>
+                            </div>
+
+                            <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+                              <div className="font-black text-green-700 font-mono text-sm">
+                                {shift?.worker_wage} جنيه
+                              </div>
+                              <button
+                                onClick={() => setIsQrModalOpen(true)}
+                                className="bg-green-700 hover:bg-green-800 text-white font-bold text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-xs transition"
+                              >
+                                <QrCode className="w-4 h-4" />
+                                <span>كود الحضور بالبوابة</span>
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </>
               )}
             </div>
           )}
@@ -270,11 +340,37 @@ export default function WorkerHomePage() {
           {/* TAB 3: Wallet */}
           {workerTab === 'wallet' && (
             <div className="pb-24">
-              <WalletLedgerView
-                worker={activeWorker}
-                ledger={state.ledger}
-                onRefresh={refreshState}
-              />
+              {!activeWorker ? (
+                <div className="bg-white border border-slate-200 rounded-3xl p-8 text-center space-y-3">
+                  <div className="w-12 h-12 rounded-2xl bg-green-50 text-green-700 flex items-center justify-center mx-auto">
+                    <CreditCard className="w-6 h-6" />
+                  </div>
+                  <h4 className="font-extrabold text-sm text-slate-900">محفظة يوميات كارت ميزة</h4>
+                  <p className="text-xs text-slate-500 leading-relaxed">
+                    سجل دخولك لعرض رصيدك المالي، سحب الأرباح لمحفظة كاش أو كارت ميزة، وتتبع سجل اليوميات والأوفر تايم.
+                  </p>
+                  <div className="flex items-center justify-center gap-2 pt-1 max-w-xs mx-auto">
+                    <Link
+                      href="/login"
+                      className="flex-1 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs text-center"
+                    >
+                      تسجيل الدخول
+                    </Link>
+                    <Link
+                      href="/register"
+                      className="flex-1 py-2 rounded-xl bg-green-700 text-white font-bold text-xs text-center"
+                    >
+                      إنشاء حساب
+                    </Link>
+                  </div>
+                </div>
+              ) : (
+                <WalletLedgerView
+                  worker={activeWorker}
+                  ledger={state.ledger}
+                  onRefresh={refreshState}
+                />
+              )}
             </div>
           )}
 

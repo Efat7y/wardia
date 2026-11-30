@@ -148,6 +148,17 @@ export default function FactoryLoginPage() {
             </button>
           </form>
 
+          {/* New Factory Register Link */}
+          <div className="mt-4 text-center text-xs font-bold text-slate-600">
+            منشأة صناعية جديدة؟{' '}
+            <Link
+              href="/factory/register"
+              className="text-amber-600 hover:text-amber-700 underline underline-offset-4 decoration-2"
+            >
+              سجل مصنعك في شبكة العاشر الآن
+            </Link>
+          </div>
+
           {/* Switch to Gate security login */}
           <div className="mt-5 pt-4 border-t border-slate-100 space-y-2">
             <Link

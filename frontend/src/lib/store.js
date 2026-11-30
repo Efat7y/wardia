@@ -847,6 +847,176 @@ export function switchActiveWorker(workerId) {
 }
 
 /**
+ * Dedicated Worker Login by National ID (14 digits) or Phone (11 digits)
+ */
+export function loginWorker(identifier) {
+  const state = loadState();
+  const clean = (identifier || '').trim().replace(/\s+/g, '');
+
+  if (!clean) {
+    return { success: false, message: 'يرجى إدخال الرقم القومي أو رقم الموبايل المسجل.' };
+  }
+
+  const worker = state.workers.find(
+    (w) => w.national_id === clean || w.phone === clean
+  );
+
+  if (!worker) {
+    return {
+      success: false,
+      message: 'لم يتم العثور على حساب مسجل بهذا الرقم القومي أو رقم الموبايل. يرجى إنشاء حساب جديد.',
+    };
+  }
+
+  state.activeWorkerId = worker.id;
+  saveState(state);
+
+  return {
+    success: true,
+    message: `مرحباً بك مجدداً يا ${worker.full_name}`,
+    worker,
+  };
+}
+
+/**
+ * Dedicated Worker Registration
+ */
+export function registerWorker({
+  fullName,
+  nationalId,
+  phone,
+  idCardFront = null,
+  idCardBack = null,
+  meezaCardNumber = null,
+  meezaBankName = null,
+}) {
+  const cleanId = (nationalId || '').trim();
+  const cleanPhone = (phone || '').trim();
+  const cleanFullName = (fullName || '').trim();
+
+  if (cleanId.length !== 14 || !/^\d{14}$/.test(cleanId)) {
+    return { success: false, message: 'الرقم القومي يجب أن يتكون من 14 رقماً بالضبط كما في بطاقتك الشخصية.' };
+  }
+
+  if (cleanPhone.length !== 11 || !/^01[0125]\d{8}$/.test(cleanPhone)) {
+    return { success: false, message: 'رقم الموبايل يجب أن يتكون من 11 رقماً ويبدأ بـ (010, 011, 012, 015).' };
+  }
+
+  if (!cleanFullName) {
+    return { success: false, message: 'يرجى إدخال الاسم بالكامل كما هو مدون في بطاقة الرقم القومي.' };
+  }
+
+  const cleanMeeza = meezaCardNumber ? meezaCardNumber.replace(/\s+/g, '') : null;
+  if (cleanMeeza && (cleanMeeza.length !== 16 || !/^\d{16}$/.test(cleanMeeza))) {
+    return { success: false, message: 'رقم كارت ميزة غير صحيح (يجب أن يتكون من 16 رقماً).' };
+  }
+
+  const state = loadState();
+  const existing = state.workers.find((w) => w.national_id === cleanId || w.phone === cleanPhone);
+  if (existing) {
+    return {
+      success: false,
+      message: 'هذا الرقم القومي أو رقم الموبايل مسجل لدينا بالفعل. يمكنك تسجيل الدخول مباشرة.',
+    };
+  }
+
+  // Call Laravel backend
+  fetch(`${API_BASE}/workers/login-register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      full_name: cleanFullName,
+      national_id: cleanId,
+      phone: cleanPhone,
+      id_card_front: idCardFront,
+      id_card_back: idCardBack,
+      meeza_card_number: cleanMeeza,
+      meeza_bank_name: meezaBankName,
+    }),
+  })
+    .then((r) => r.json())
+    .then((d) => {
+      if (d.success) syncWithBackend();
+    })
+    .catch(() => {});
+
+  const newWorker = {
+    id: Date.now(),
+    full_name: cleanFullName,
+    national_id: cleanId,
+    phone: cleanPhone,
+    id_card_front: idCardFront,
+    id_card_back: idCardBack,
+    meeza_card_number: cleanMeeza,
+    meeza_bank_name: cleanMeeza ? (meezaBankName || 'كارت ميزة وطني') : null,
+    attendance_score: 100.0,
+    status: 'active',
+    wallet_balance: 0.0,
+    created_at: new Date().toISOString(),
+  };
+
+  state.workers.unshift(newWorker);
+  state.activeWorkerId = newWorker.id;
+  saveState(state);
+
+  return {
+    success: true,
+    message: 'تم إنشاء حسابك وتوثيقه بنجاح! يمكنك الآن حجز الورديات واستلام مستحقاتك فوراً.',
+    worker: newWorker,
+  };
+}
+
+/**
+ * Worker Logout
+ */
+export function logoutWorker() {
+  const state = loadState();
+  state.activeWorkerId = null;
+  saveState(state);
+  return { success: true, message: 'تم تسجيل الخروج بنجاح.' };
+}
+
+/**
+ * Factory Logout
+ */
+export function logoutFactory() {
+  if (typeof window !== 'undefined') {
+    localStorage.removeItem('wardia_logged_factory_id');
+    window.dispatchEvent(new Event('wardia_state_changed'));
+  }
+}
+
+/**
+ * Super Admin Auth
+ */
+export function loginAdmin(username, password) {
+  const cleanUser = (username || '').trim().toLowerCase();
+  if (
+    (cleanUser === 'admin' || cleanUser === 'admin@wardia.eg' || cleanUser === 'superadmin') &&
+    (password === 'admin1234' || password === 'admin')
+  ) {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('wardia_admin_logged_in', 'true');
+      window.dispatchEvent(new Event('wardia_state_changed'));
+    }
+    return { success: true, message: 'مرحباً بك في لوحة الإدارة المركزية Super Admin' };
+  }
+  return { success: false, message: 'اسم المستخدم أو كلمة المرور غير صحيحة (التجريبي: admin / admin1234)' };
+}
+
+export function logoutAdmin() {
+  if (typeof window !== 'undefined') {
+    localStorage.removeItem('wardia_admin_logged_in');
+    window.dispatchEvent(new Event('wardia_state_changed'));
+  }
+}
+
+export function isAdminLoggedIn() {
+  if (typeof window === 'undefined') return true;
+  return localStorage.getItem('wardia_admin_logged_in') === 'true';
+}
+
+/**
  * Link or Update Worker Meeza Card
  */
 export function saveWorkerMeezaCard(workerId, cardNumber, bankName) {
